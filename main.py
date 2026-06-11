@@ -1,22 +1,28 @@
 import webview
 import os
-import sys
+import threading
+import http.server
+import socketserver
+
+PORT = 8765
+
+def start_http_server(directory, port):
+    os.chdir(directory)
+    Handler = http.server.SimpleHTTPRequestHandler
+    with socketserver.TCPServer(("", port), Handler) as httpd:
+        httpd.serve_forever()
 
 def create_pet_window():
-    # # macOS 隐藏 Dock 图标
-    # if sys.platform == 'darwin':
-    #     try:
-    #         from AppKit import NSApplication, NSApplicationActivationPolicyAccessory
-    #         NSApplication.sharedApplication().setActivationPolicy_(NSApplicationActivationPolicyAccessory)
-    #     except ImportError:
-    #         pass
-    
     current_dir = os.path.dirname(os.path.abspath(__file__))
-    html_path = 'file://' + os.path.join(current_dir, 'pet.html')
+    
+    server_thread = threading.Thread(target=start_http_server, args=(current_dir, PORT), daemon=True)
+    server_thread.start()
+    
+    url = f'http://localhost:{PORT}/pet.html'
     
     window = webview.create_window(
         title='Desktop Pet',
-        url=html_path,
+        url=url,
         width=300,
         height=300,
         resizable=False,

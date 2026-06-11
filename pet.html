@@ -1,182 +1,21 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Desktop Pet</title>
-    <style>
-        body {
-            margin: 0;
-            padding: 0;
-            overflow: hidden;
-            background: transparent;
-        }
-        canvas {
-            display: block;
-            width: 100vw;
-            height: 100vh;
-        }
-    </style>
-</head>
-<body>
-    <canvas id="petCanvas"></canvas>
-    <script>
-        const canvas = document.getElementById('petCanvas');
-        const ctx = canvas.getContext('2d');
+<html>
+    <head>
+        <meta charset="utf-8">
+        <title>Desktop Pet</title>
+        <style>
+            * { margin: 0; padding: 0; }
+            body { overflow: hidden; background: transparent; }
+            #live2d { display: block; }
+        </style>
+    </head>
+    <body>
+        <canvas id="live2d" width="300" height="300"></canvas>
         
-        function resizeCanvas() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-        }
-        resizeCanvas();
-        window.addEventListener('resize', resizeCanvas);
-        
-        let time = 0;
-        
-        function drawPet() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            
-            const centerX = canvas.width / 2;
-            const centerY = canvas.height / 2;
-            const scale = Math.min(canvas.width, canvas.height) / 400;
-            
-            const bodySize = 60 + Math.sin(time * 0.05) * 5;
-            const bounceY = Math.sin(time * 0.08) * 10;
-            
-            ctx.save();
-            ctx.translate(centerX, centerY + bounceY * scale);
-            ctx.scale(scale, scale);
-            
-            ctx.beginPath();
-            ctx.arc(0, 0, bodySize, 0, Math.PI * 2);
-            const gradient = ctx.createRadialGradient(-10, -10, 0, 0, 0, bodySize);
-            gradient.addColorStop(0, '#FFB6C1');
-            gradient.addColorStop(1, '#FF69B4');
-            ctx.fillStyle = gradient;
-            ctx.fill();
-            
-            ctx.beginPath();
-            ctx.arc(-15, -25, 20, 0, Math.PI * 2);
-            ctx.fillStyle = '#FFB6C1';
-            ctx.fill();
-            
-            ctx.beginPath();
-            ctx.arc(15, -25, 20, 0, Math.PI * 2);
-            ctx.fillStyle = '#FFB6C1';
-            ctx.fill();
-            
-            ctx.beginPath();
-            ctx.arc(-15, -25, 12, 0, Math.PI * 2);
-            ctx.fillStyle = '#FF69B4';
-            ctx.fill();
-            
-            ctx.beginPath();
-            ctx.arc(15, -25, 12, 0, Math.PI * 2);
-            ctx.fillStyle = '#FF69B4';
-            ctx.fill();
-            
-            ctx.beginPath();
-            ctx.ellipse(0, 5, 15, 10, 0, 0, Math.PI * 2);
-            ctx.fillStyle = '#FF1493';
-            ctx.fill();
-            
-            ctx.beginPath();
-            ctx.arc(-20, -5, 8, 0, Math.PI * 2);
-            ctx.fillStyle = '#FFB6C1';
-            ctx.fill();
-            
-            ctx.beginPath();
-            ctx.arc(20, -5, 8, 0, Math.PI * 2);
-            ctx.fillStyle = '#FFB6C1';
-            ctx.fill();
-            
-            ctx.beginPath();
-            ctx.arc(-22, -7, 3, 0, Math.PI * 2);
-            ctx.fillStyle = '#8B4513';
-            ctx.fill();
-            
-            ctx.beginPath();
-            ctx.arc(22, -7, 3, 0, Math.PI * 2);
-            ctx.fillStyle = '#8B4513';
-            ctx.fill();
-            
-            ctx.beginPath();
-            ctx.ellipse(-12, -15, 6, 8, -0.3, 0, Math.PI * 2);
-            ctx.fillStyle = 'white';
-            ctx.fill();
-            
-            ctx.beginPath();
-            ctx.ellipse(12, -15, 6, 8, 0.3, 0, Math.PI * 2);
-            ctx.fillStyle = 'white';
-            ctx.fill();
-            
-            ctx.beginPath();
-            ctx.arc(-10, -14, 3, 0, Math.PI * 2);
-            ctx.fillStyle = '#333';
-            ctx.fill();
-            
-            ctx.beginPath();
-            ctx.arc(14, -14, 3, 0, Math.PI * 2);
-            ctx.fillStyle = '#333';
-            ctx.fill();
-            
-            ctx.beginPath();
-            ctx.arc(-9, -15, 1, 0, Math.PI * 2);
-            ctx.fillStyle = 'white';
-            ctx.fill();
-            
-            ctx.beginPath();
-            ctx.arc(13, -15, 1, 0, Math.PI * 2);
-            ctx.fillStyle = 'white';
-            ctx.fill();
-            
-            ctx.restore();
-            
-            const legOffset = Math.sin(time * 0.15) * 15;
-            
-            ctx.save();
-            ctx.translate(centerX - 25 * scale, centerY + (bodySize - 10 + bounceY + legOffset) * scale);
-            ctx.scale(scale, scale);
-            ctx.beginPath();
-            ctx.ellipse(0, 0, 12, 20, 0.2, 0, Math.PI * 2);
-            ctx.fillStyle = '#FF69B4';
-            ctx.fill();
-            ctx.restore();
-            
-            ctx.save();
-            ctx.translate(centerX + 25 * scale, centerY + (bodySize - 10 + bounceY - legOffset) * scale);
-            ctx.scale(scale, scale);
-            ctx.beginPath();
-            ctx.ellipse(0, 0, 12, 20, -0.2, 0, Math.PI * 2);
-            ctx.fillStyle = '#FF69B4';
-            ctx.fill();
-            ctx.restore();
-            
-            time++;
-            requestAnimationFrame(drawPet);
-        }
-        
-        drawPet();
-        
-        let posX = 0;
-        let posY = 0;
-        let isDragging = false;
-        
-        canvas.addEventListener('mousedown', (e) => {
-            isDragging = true;
-            posX = e.clientX - window.screenX;
-            posY = e.clientY - window.screenY;
-        });
-        
-        canvas.addEventListener('mousemove', (e) => {
-            if (isDragging) {
-                window.moveTo(e.clientX - posX, e.clientY - posY);
-            }
-        });
-        
-        canvas.addEventListener('mouseup', () => {
-            isDragging = false;
-        });
-    </script>
-</body>
+        <script src="assets/js/LAppDefine.js"></script>
+        <script src="assets/js/live2d.js"></script>
+        <script>
+            loadlive2d("live2d", "assets/model/Pio/model.json");
+        </script>
+    </body>
 </html>
