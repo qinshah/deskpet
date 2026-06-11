@@ -13,6 +13,8 @@
         }
         canvas {
             display: block;
+            width: 100vw;
+            height: 100vh;
         }
     </style>
 </head>
@@ -22,8 +24,12 @@
         const canvas = document.getElementById('petCanvas');
         const ctx = canvas.getContext('2d');
         
-        canvas.width = 400;
-        canvas.height = 400;
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
         
         let time = 0;
         
@@ -32,12 +38,14 @@
             
             const centerX = canvas.width / 2;
             const centerY = canvas.height / 2;
+            const scale = Math.min(canvas.width, canvas.height) / 400;
             
             const bodySize = 60 + Math.sin(time * 0.05) * 5;
             const bounceY = Math.sin(time * 0.08) * 10;
             
             ctx.save();
-            ctx.translate(centerX, centerY + bounceY);
+            ctx.translate(centerX, centerY + bounceY * scale);
+            ctx.scale(scale, scale);
             
             ctx.beginPath();
             ctx.arc(0, 0, bodySize, 0, Math.PI * 2);
@@ -127,7 +135,8 @@
             const legOffset = Math.sin(time * 0.15) * 15;
             
             ctx.save();
-            ctx.translate(centerX - 25, centerY + bodySize - 10 + bounceY + legOffset);
+            ctx.translate(centerX - 25 * scale, centerY + (bodySize - 10 + bounceY + legOffset) * scale);
+            ctx.scale(scale, scale);
             ctx.beginPath();
             ctx.ellipse(0, 0, 12, 20, 0.2, 0, Math.PI * 2);
             ctx.fillStyle = '#FF69B4';
@@ -135,7 +144,8 @@
             ctx.restore();
             
             ctx.save();
-            ctx.translate(centerX + 25, centerY + bodySize - 10 + bounceY - legOffset);
+            ctx.translate(centerX + 25 * scale, centerY + (bodySize - 10 + bounceY - legOffset) * scale);
+            ctx.scale(scale, scale);
             ctx.beginPath();
             ctx.ellipse(0, 0, 12, 20, -0.2, 0, Math.PI * 2);
             ctx.fillStyle = '#FF69B4';
